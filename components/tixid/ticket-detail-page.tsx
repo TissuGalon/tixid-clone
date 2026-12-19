@@ -5,10 +5,19 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, Copy, RefreshCwOff } from "lucide-react"
 import { toast } from "sonner"
 
-import { formatRupiah, type TransactionItem } from "./types"
+import {
+  formatFullVenue,
+  formatRupiah,
+  formatSeats,
+  formatShowtime,
+  getTicketPricing,
+  type CompanyInfo,
+  type TicketModel,
+} from "./types"
 
 interface TicketDetailPageProps {
-  item: TransactionItem
+  item: TicketModel
+  company: CompanyInfo
 }
 
 function SudahTayangStamp() {
@@ -98,12 +107,9 @@ function ScallopedEdge() {
   )
 }
 
-export function TicketDetailPage({ item }: TicketDetailPageProps) {
+export function TicketDetailPage({ item, company }: TicketDetailPageProps) {
   const router = useRouter()
-
-  const subtotal = item.ticketPrice * item.ticketCount
-  const feeTotal = item.serviceFee * item.ticketCount
-  const grandTotal = subtotal + feeTotal
+  const { grandTotal } = getTicketPricing(item)
 
   const handleCopyOrder = async () => {
     try {
@@ -139,14 +145,22 @@ export function TicketDetailPage({ item }: TicketDetailPageProps) {
             {/* Top Navy Section */}
             <div className="flex gap-4 bg-gradient-to-br from-[#18386F] to-[#132E5C] px-4 py-4.5">
               <div className="relative h-[144px] w-[100px] shrink-0 overflow-hidden rounded-[10px] bg-slate-800 shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
-                <Image
-                  src={item.poster}
-                  alt={item.posterAlt}
-                  fill
-                  sizes="100px"
-                  className="object-cover"
-                  priority
-                />
+                {item.poster === "placeholder" ? (
+                  <div className="flex h-full w-full items-center justify-center bg-[#EFEFF1]">
+                    <span className="text-[16px] font-extrabold tracking-[0.06em] text-[#B8BCC4]">
+                      TIX ID
+                    </span>
+                  </div>
+                ) : (
+                  <Image
+                    src={item.poster}
+                    alt={item.posterAlt}
+                    fill
+                    sizes="100px"
+                    className="object-cover"
+                    priority
+                  />
+                )}
               </div>
 
               <div className="flex min-w-0 flex-1 flex-col justify-center py-0.5">
@@ -159,11 +173,11 @@ export function TicketDetailPage({ item }: TicketDetailPageProps) {
                 </h2>
 
                 <p className="mt-2 text-[12px] font-medium uppercase leading-[1.35] text-white/95">
-                  {item.venue}, {item.format}, {item.studio}
+                  {formatFullVenue(item)}
                 </p>
 
                 <p className="mt-2.5 text-[13px] font-semibold text-white">
-                  {item.dateText} {item.timeText}
+                  {formatShowtime(item)}
                 </p>
               </div>
             </div>
@@ -183,7 +197,7 @@ export function TicketDetailPage({ item }: TicketDetailPageProps) {
                     {item.ticketCount} Tiket
                   </span>
                   <span className="text-[15px] font-bold tracking-[0.01em] text-[#1A1A1A]">
-                    {item.seats}
+                    {formatSeats(item.seats)}
                   </span>
                 </div>
 
@@ -277,21 +291,18 @@ export function TicketDetailPage({ item }: TicketDetailPageProps) {
           {/* Footer Meta Info */}
           <div className="mt-5 px-4">
             <p className="text-[11.5px] font-medium uppercase tracking-[0.01em] text-[#8E95A2]">
-              *TERMASUK PAJAK
+              {company.taxNote}
             </p>
           </div>
 
           <div className="mx-4 my-4 h-px bg-[#EFEFEF]" />
 
           <div className="px-4 text-[11.5px] leading-[1.55] text-[#8E95A2]">
-            <p>PT. Nusantara Elang Sejahtera</p>
-            <p>NPWP: 082.710.605.5-077.000</p>
-            <p>Capital Place Lt. 18</p>
-            <p>
-              Jl. Jenderal Gatot Subroto Kav. 18, Kuningan Barat, Mampang
-              Prapatan
-            </p>
-            <p>Jakarta Selatan, DKI Jakarta - 12710</p>
+            <p>{company.name}</p>
+            <p>NPWP: {company.npwp}</p>
+            <p>{company.building}</p>
+            <p>{company.street}</p>
+            <p>{company.cityPostal}</p>
           </div>
 
           <div className="mx-4 my-4 h-px bg-[#EFEFEF]" />
@@ -303,7 +314,7 @@ export function TicketDetailPage({ item }: TicketDetailPageProps) {
               strokeWidth={2}
             />
             <p className="text-[13px] font-medium text-[#D96B6B]">
-              Tiket yang sudah dibeli tidak dapat diganti / direfund.
+              {company.refundPolicy}
             </p>
           </div>
 

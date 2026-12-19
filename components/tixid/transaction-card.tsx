@@ -4,12 +4,12 @@ import Image from "next/image"
 import { MapPin, Star, Ticket } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import type { TransactionItem } from "./types"
+import type { TicketModel } from "./types"
 
 interface TransactionCardProps {
-  item: TransactionItem
-  onShareReview?: (item: TransactionItem) => void
-  onCardClick?: (item: TransactionItem) => void
+  item: TicketModel
+  onShareReview?: (item: TicketModel) => void
+  onCardClick?: (item: TicketModel) => void
 }
 
 export function TransactionCard({
@@ -34,15 +34,23 @@ export function TransactionCard({
         className="flex cursor-pointer gap-3.5 text-left outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-[#1E75B8]/40"
       >
         {/* Poster Thumbnail */}
-        <div className="relative h-[132px] w-[92px] shrink-0 overflow-hidden rounded-[12px] bg-[#E5E7EB] shadow-[0_2px_6px_rgba(15,23,42,0.12)]">
-          <Image
-            src={item.poster}
-            alt={item.posterAlt}
-            fill
-            sizes="92px"
-            className="object-cover"
-            priority={item.id === "tx-avengers" || item.id === "tx-dune"}
-          />
+        <div className="relative h-[132px] w-[92px] shrink-0 overflow-hidden rounded-[12px] bg-[#EFEFF1] shadow-[0_2px_6px_rgba(15,23,42,0.08)]">
+          {item.poster === "placeholder" ? (
+            <div className="flex h-full w-full items-center justify-center bg-[#EFEFF1]">
+              <span className="text-[15px] font-extrabold tracking-[0.06em] text-[#B8BCC4]">
+                TIX ID
+              </span>
+            </div>
+          ) : (
+            <Image
+              src={item.poster}
+              alt={item.posterAlt}
+              fill
+              sizes="92px"
+              className="object-cover"
+              priority={item.id === "tx-avengers" || item.id === "tx-dune"}
+            />
+          )}
         </div>
 
         {/* Details */}
@@ -98,7 +106,7 @@ export function TransactionCard({
               strokeWidth={1.5}
             />
             <span className="text-[13.5px] font-bold text-[#142033]">
-              {item.rating.toFixed(1)}
+              {item.rating === 10 ? "10" : item.rating.toFixed(1)}
             </span>
             <span className="text-[13px] font-normal text-[#5C6470]">
               Nilaimu

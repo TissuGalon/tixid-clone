@@ -5,43 +5,40 @@ import { useRouter } from "next/navigation"
 import { SearchX, Ticket } from "lucide-react"
 import { toast } from "sonner"
 
+import { filterTickets } from "@/lib/repositories/ticket-repository"
 import { cn } from "@/lib/utils"
 import { BottomNav } from "./bottom-nav"
 import { TixIdHeader } from "./tixid-header"
 import { TransactionCard } from "./transaction-card"
 import {
-  CATEGORY_FILTERS,
-  TRANSACTIONS,
+  TICKET_CATEGORIES,
   type BottomNavKey,
-  type CategoryFilter,
   type MainTab,
-  type TransactionItem,
+  type TicketCategory,
+  type TicketModel,
 } from "./types"
 
-export function TixIdTicketsPage() {
+interface TixIdTicketsPageProps {
+  tickets: TicketModel[]
+}
+
+export function TixIdTicketsPage({ tickets }: TixIdTicketsPageProps) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<MainTab>("transaksi")
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>("Film")
+  const [activeCategory, setActiveCategory] = useState<TicketCategory>("Film")
   const [activeNav, setActiveNav] = useState<BottomNavKey>("tiket")
   const [searchQuery, setSearchQuery] = useState("")
 
-  const filteredTransactions = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase()
-    return TRANSACTIONS.filter((item) => {
-      if (item.category !== activeCategory) return false
-      if (!query) return true
-      return (
-        item.title.toLowerCase().includes(query) ||
-        item.venue.toLowerCase().includes(query)
-      )
-    })
-  }, [activeCategory, searchQuery])
+  const filteredTransactions = useMemo(
+    () => filterTickets(tickets, activeCategory, searchQuery),
+    [tickets, activeCategory, searchQuery]
+  )
 
-  const handleShareReview = (item: TransactionItem) => {
+  const handleShareReview = (item: TicketModel) => {
     toast.success(`Ulasan "${item.title}" siap dibagikan!`)
   }
 
-  const handleCardClick = (item: TransactionItem) => {
+  const handleCardClick = (item: TicketModel) => {
     router.push(`/tiket/${item.id}`)
   }
 
@@ -122,7 +119,7 @@ export function TixIdTicketsPage() {
             <>
               {/* Category Filter Chips */}
               <div className="flex items-center gap-3 px-4 pt-4 pb-2">
-                {CATEGORY_FILTERS.map((category) => {
+                {TICKET_CATEGORIES.map((category) => {
                   const isActive = activeCategory === category
                   return (
                     <button

@@ -1,11 +1,15 @@
 import { notFound } from "next/navigation"
 
 import { TicketDetailPage } from "@/components/tixid/ticket-detail-page"
-import { TRANSACTIONS } from "@/components/tixid/types"
+import {
+  getAllTickets,
+  getCompanyInfo,
+  getTicketById,
+} from "@/lib/repositories/ticket-repository"
 
 export function generateStaticParams() {
-  return TRANSACTIONS.map((item) => ({
-    id: item.id,
+  return getAllTickets().map((ticket) => ({
+    id: ticket.id,
   }))
 }
 
@@ -15,11 +19,11 @@ export default async function TiketDetailRoute({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const item = TRANSACTIONS.find((tx) => tx.id === id)
+  const item = getTicketById(id)
 
   if (!item) {
     notFound()
   }
 
-  return <TicketDetailPage item={item} />
+  return <TicketDetailPage item={item} company={getCompanyInfo()} />
 }
