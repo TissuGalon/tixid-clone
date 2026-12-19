@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import { SearchX, Ticket } from "lucide-react"
 import { toast } from "sonner"
 
@@ -18,6 +19,7 @@ import {
 } from "./types"
 
 export function TixIdTicketsPage() {
+  const router = useRouter()
   const [activeTab, setActiveTab] = useState<MainTab>("transaksi")
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("Film")
   const [activeNav, setActiveNav] = useState<BottomNavKey>("tiket")
@@ -40,7 +42,7 @@ export function TixIdTicketsPage() {
   }
 
   const handleCardClick = (item: TransactionItem) => {
-    toast.info(`Detail transaksi: ${item.title} (${item.venue})`)
+    router.push(`/tiket/${item.id}`)
   }
 
   const handleNavChange = (key: BottomNavKey) => {
